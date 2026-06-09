@@ -1,0 +1,1650 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ejercicio Integrador — Sistema de Gestión de Empleados</title>
+<style>
+  :root {
+    --azul:    #1F3864;
+    --azul2:   #2E5A9E;
+    --verde:   #1A7A3C;
+    --naranja: #C2410C;
+    --gris:    #F2F2F2;
+    --borde:   #D3D1C7;
+    --texto:   #1A1A1A;
+    --textos:  #5F5E5A;
+    --fondo:   #FFFFFF;
+    --fondo2:  #F8F8F6;
+    --pista1:  #FFF8E1;
+    --pista1b: #F59E0B;
+    --pista2:  #E8F4FD;
+    --pista2b: #185FA5;
+    --sol:     #EAF7EA;
+    --solb:    #1A7A3C;
+    --cod:     #1E1E2E;
+    --codtxt:  #CDD6F4;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+    color: var(--texto);
+    background: var(--fondo);
+    padding: 0;
+  }
+
+  /* HEADER */
+  .page-header {
+    background: var(--azul);
+    color: white;
+    padding: 1.5rem 2rem;
+    border-bottom: 4px solid var(--azul2);
+  }
+  .page-header h1 { font-size: 22px; margin-bottom: 4px; }
+  .page-header p  { font-size: 13px; opacity: 0.85; }
+
+  /* FORMULARIO DE IDENTIFICACIÓN */
+  .identificacion {
+    background: var(--fondo2);
+    border: 0.5px solid var(--borde);
+    border-radius: 12px;
+    margin: 1.5rem 2rem;
+    padding: 1.25rem 1.5rem;
+  }
+  .identificacion h2 { font-size: 15px; color: var(--azul); margin-bottom: 12px; }
+  .id-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+  }
+  .id-grid label { font-size: 12px; color: var(--textos); display: block; margin-bottom: 4px; }
+  .id-grid input {
+    width: 100%;
+    padding: 8px 10px;
+    border: 0.5px solid var(--borde);
+    border-radius: 8px;
+    font-size: 14px;
+    background: white;
+  }
+  .id-grid input:focus { outline: 2px solid var(--azul2); border-color: var(--azul2); }
+
+  /* BARRA DE PROGRESO */
+  .progreso-bar {
+    margin: 0 2rem 1rem;
+    background: var(--gris);
+    border-radius: 8px;
+    height: 8px;
+    overflow: hidden;
+  }
+  .progreso-fill {
+    height: 100%;
+    background: var(--verde);
+    border-radius: 8px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+  .progreso-texto {
+    margin: 0 2rem 1.5rem;
+    font-size: 12px;
+    color: var(--textos);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  /* BLOQUES */
+  .bloque {
+    margin: 0 2rem 2rem;
+  }
+  .bloque-header {
+    padding: 10px 16px;
+    border-radius: 8px 8px 0 0;
+    color: white;
+    font-weight: bold;
+    font-size: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .bloque-header span { font-size: 12px; opacity: 0.85; font-weight: normal; }
+  .bloque-body {
+    border: 0.5px solid var(--borde);
+    border-top: none;
+    border-radius: 0 0 12px 12px;
+    overflow: hidden;
+  }
+
+  /* TARJETA DE EJERCICIO */
+  .ejercicio {
+    border-top: 0.5px solid var(--borde);
+    padding: 1.25rem 1.5rem;
+    background: var(--fondo);
+  }
+  .ejercicio:first-child { border-top: none; }
+
+  .ej-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .ej-num {
+    background: var(--azul);
+    color: white;
+    font-size: 11px;
+    font-weight: bold;
+    padding: 3px 10px;
+    border-radius: 6px;
+  }
+  .ej-tiempo {
+    font-size: 11px;
+    color: var(--textos);
+    border: 0.5px solid var(--borde);
+    padding: 3px 8px;
+    border-radius: 6px;
+  }
+  .ej-titulo {
+    font-size: 15px;
+    font-weight: bold;
+    color: var(--azul);
+    margin-bottom: 10px;
+  }
+
+  /* ENUNCIADO */
+  .enunciado {
+    background: var(--fondo2);
+    border: 0.5px solid var(--borde);
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    font-size: 13px;
+    line-height: 1.6;
+    white-space: pre-line;
+  }
+
+  /* PISTAS */
+  .pistas-toggle {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .btn-pista {
+    font-size: 12px;
+    padding: 5px 12px;
+    border-radius: 6px;
+    border: 0.5px solid;
+    cursor: pointer;
+    background: transparent;
+    transition: all 0.15s;
+  }
+  .btn-pista-1 { border-color: var(--pista1b); color: var(--pista1b); }
+  .btn-pista-1:hover, .btn-pista-1.active { background: var(--pista1b); color: white; }
+  .btn-pista-2 { border-color: var(--pista2b); color: var(--pista2b); }
+  .btn-pista-2:hover, .btn-pista-2.active { background: var(--pista2b); color: white; }
+
+  .pista-box {
+    display: none;
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    font-size: 13px;
+    line-height: 1.6;
+    white-space: pre-line;
+  }
+  .pista-box.visible { display: block; }
+  .pista-box.pista1 { background: var(--pista1); border: 0.5px solid var(--pista1b); }
+  .pista-box.pista2 {
+    background: var(--cod);
+    border: 0.5px solid var(--pista2b);
+    color: var(--codtxt);
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+  }
+  .pista-box label {
+    display: block;
+    font-size: 11px;
+    font-weight: bold;
+    margin-bottom: 6px;
+    opacity: 0.7;
+    letter-spacing: 0.05em;
+  }
+
+  /* ÁREA DE RESPUESTA */
+  .respuesta-label {
+    font-size: 12px;
+    font-weight: bold;
+    color: var(--azul2);
+    margin-bottom: 6px;
+  }
+  .respuesta-area {
+    width: 100%;
+    min-height: 120px;
+    padding: 10px 14px;
+    border: 0.5px solid var(--borde);
+    border-radius: 8px;
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    resize: vertical;
+    background: var(--fondo);
+    color: var(--texto);
+    transition: border-color 0.15s;
+    line-height: 1.6;
+  }
+  .respuesta-area:focus { outline: none; border-color: var(--azul2); }
+  .respuesta-area.guardada { border-color: var(--verde); background: #F0FFF4; }
+
+  /* BOTONES DE ACCIÓN */
+  .ej-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+    align-items: center;
+  }
+  .btn-guardar {
+    font-size: 12px;
+    padding: 6px 16px;
+    border-radius: 6px;
+    border: 0.5px solid var(--verde);
+    background: var(--verde);
+    color: white;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-guardar:hover { background: #155f2f; }
+  .btn-guardar:disabled { opacity: 0.5; cursor: not-allowed; }
+  .estado-guardado {
+    font-size: 12px;
+    color: var(--verde);
+    display: none;
+    align-items: center;
+    gap: 4px;
+  }
+  .estado-guardado.visible { display: flex; }
+
+  /* SOLUCIÓN */
+  .solucion-box {
+    display: none;
+    margin-top: 12px;
+    border: 0.5px solid var(--solb);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .solucion-box.visible { display: block; }
+  .solucion-header {
+    background: var(--solb);
+    color: white;
+    font-size: 12px;
+    font-weight: bold;
+    padding: 6px 14px;
+    letter-spacing: 0.05em;
+  }
+  .solucion-cod {
+    background: var(--cod);
+    color: var(--codtxt);
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    padding: 12px 16px;
+    white-space: pre;
+    overflow-x: auto;
+    line-height: 1.7;
+  }
+
+  /* BOTONES GLOBALES */
+  .acciones-globales {
+    margin: 0 2rem 2rem;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .btn-global {
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    border: 0.5px solid;
+    transition: all 0.15s;
+  }
+  .btn-enviar-todo {
+    background: var(--azul);
+    color: white;
+    border-color: var(--azul);
+  }
+  .btn-enviar-todo:hover { background: #162c52; }
+  .btn-revelar-todo {
+    background: var(--verde);
+    color: white;
+    border-color: var(--verde);
+  }
+  .btn-revelar-todo:hover { background: #155f2f; }
+  .btn-limpiar {
+    background: transparent;
+    color: var(--naranja);
+    border-color: var(--naranja);
+  }
+  .btn-limpiar:hover { background: var(--naranja); color: white; }
+
+  /* ESTADO DE ENVÍO */
+  .estado-envio {
+    margin: 0 2rem 1rem;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    display: none;
+  }
+  .estado-envio.exito { background: #EAF7EA; border: 0.5px solid var(--solb); color: var(--solb); display: block; }
+  .estado-envio.error { background: #FFF0F0; border: 0.5px solid #C00; color: #900; display: block; }
+  .estado-envio.cargando { background: var(--fondo2); border: 0.5px solid var(--borde); color: var(--textos); display: block; }
+
+  /* CONFIGURACIÓN DEL ENDPOINT */
+  .config-panel {
+    margin: 0 2rem 1.5rem;
+    background: #FFF8E1;
+    border: 0.5px solid #F59E0B;
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+  }
+  .config-panel h3 { font-size: 13px; font-weight: bold; color: #854F0B; margin-bottom: 8px; }
+  .config-panel p  { font-size: 12px; color: #633806; margin-bottom: 8px; line-height: 1.5; }
+  .config-panel input {
+    width: 100%;
+    padding: 8px 10px;
+    border: 0.5px solid #F59E0B;
+    border-radius: 6px;
+    font-size: 13px;
+    background: white;
+    font-family: 'Courier New', monospace;
+  }
+
+  /* TABLA DE RESUMEN */
+  .resumen-bloque {
+    margin: 0 2rem 2rem;
+    border: 0.5px solid var(--borde);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .resumen-bloque table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .resumen-bloque th {
+    background: var(--azul);
+    color: white;
+    padding: 8px 12px;
+    text-align: left;
+  }
+  .resumen-bloque td { padding: 8px 12px; border-top: 0.5px solid var(--borde); }
+  .resumen-bloque tr:nth-child(even) td { background: var(--fondo2); }
+  .badge-ok  { background: #EAF7EA; color: var(--solb); padding: 2px 8px; border-radius: 4px; font-size: 11px; }
+  .badge-pen { background: #FFF8E1; color: #854F0B; padding: 2px 8px; border-radius: 4px; font-size: 11px; }
+
+  @media (max-width: 640px) {
+    .bloque, .acciones-globales, .config-panel, .resumen-bloque, .identificacion,
+    .progreso-bar, .progreso-texto, .estado-envio { margin-left: 1rem; margin-right: 1rem; }
+    .id-grid { grid-template-columns: 1fr; }
+  }
+</style>
+
+<div class="page-header">
+  <h1>Ejercicio Integrador — Sistema de Gestión de Empleados</h1>
+  <p>SENA — ADSO 2026 &nbsp;|&nbsp; PostgreSQL Avanzado &nbsp;|&nbsp; Duración: 3 horas &nbsp;|&nbsp; Ing. Luis Eladio Porras Camargo</p>
+</div>
+
+<!-- IDENTIFICACIÓN DEL APRENDIZ -->
+<div class="identificacion">
+  <h2>Identificación del aprendiz</h2>
+  <div class="id-grid">
+    <div>
+      <label>Nombre completo *</label>
+      <input type="text" id="aprendiz-nombre" placeholder="Juan Pérez Gómez" />
+    </div>
+    <div>
+      <label>Número de ficha *</label>
+      <input type="text" id="aprendiz-ficha" placeholder="3065121" />
+    </div>
+    <div>
+      <label>Fecha</label>
+      <input type="date" id="aprendiz-fecha" />
+    </div>
+  </div>
+</div>
+
+<!-- CONFIGURACIÓN DEL ENDPOINT -->
+<div class="config-panel" id="config-panel">
+  <h3>Conexión con Google Sheets — Configurada ✓</h3>
+  <p>La URL del servidor ya está configurada por el instructor. No necesitas cambiar nada.</p>
+  <input type="text" id="apps-script-url" value="https://script.google.com/macros/s/AKfycby1H5cHJlH2Ft9V_H-PuPyGtLDcLNq7TiooCHEX6_7aYWCGusZcof3iJtGd15gW0Y84/exec" readonly style="background:#f0f7f0;color:#1A7A3C;font-size:12px;cursor:default;" />
+</div>
+
+<!-- PROGRESO -->
+<div class="progreso-bar"><div class="progreso-fill" id="progreso-fill"></div></div>
+<div class="progreso-texto">
+  <span id="progreso-texto">0 de 22 puntos respondidos</span>
+  <span id="progreso-pct">0%</span>
+</div>
+
+<!-- ESTADO DE ENVÍO -->
+<div class="estado-envio" id="estado-envio"></div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- BLOQUE 0 — solo informativo -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="bloque">
+  <div class="bloque-header" style="background:#1F3864">
+    Bloque 0 — Preparación del entorno
+    <span>10 min — Script ya resuelto, solo ejecuta en psql</span>
+  </div>
+  <div class="bloque-body">
+    <div class="ejercicio">
+      <div class="enunciado">Este bloque está resuelto. Ejecuta los scripts del documento Word en psql en el siguiente orden:
+1. chcp 1252 → psql -U postgres
+2. Crear rol admin_rrhh y base de datos gestion_empleados
+3. Crear tablas: departamentos, empleados, log_empleados
+4. Insertar 5 departamentos y 12 empleados de prueba
+5. Verificar: SELECT COUNT(*) FROM empleados; → debe devolver 12</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- BLOQUE 1 — JOINs -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="bloque" id="bloque-1">
+  <div class="bloque-header" style="background:#2E5A9E">
+    Bloque 1 — JOINs: Uniones entre tablas
+    <span>35 min — INNER JOIN, LEFT JOIN, FULL OUTER JOIN</span>
+  </div>
+  <div class="bloque-body" id="ejercicios-bloque-1"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- BLOQUE 2 — GROUP BY -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="bloque" id="bloque-2">
+  <div class="bloque-header" style="background:#085041">
+    Bloque 2 — Agrupación y análisis
+    <span>30 min — GROUP BY, HAVING, ORDER BY, DISTINCT</span>
+  </div>
+  <div class="bloque-body" id="ejercicios-bloque-2"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- BLOQUE 3 — Subconsultas -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="bloque" id="bloque-3">
+  <div class="bloque-header" style="background:#185FA5">
+    Bloque 3 — Subconsultas
+    <span>20 min — Escalar, en FROM, EXISTS</span>
+  </div>
+  <div class="bloque-body" id="ejercicios-bloque-3"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- BLOQUE 4 — Funciones -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="bloque" id="bloque-4">
+  <div class="bloque-header" style="background:#633806">
+    Bloque 4 — Funciones PL/pgSQL
+    <span>25 min — fn_edad, fn_empleados_por_depto, fn_resumen_empleado</span>
+  </div>
+  <div class="bloque-body" id="ejercicios-bloque-4"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- BLOQUE 5 — Vistas -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="bloque" id="bloque-5">
+  <div class="bloque-header" style="background:#27500A">
+    Bloque 5 — Vistas
+    <span>15 min — vista_empleados_completa, vista_resumen_departamentos</span>
+  </div>
+  <div class="bloque-body" id="ejercicios-bloque-5"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- BLOQUE 6 — Procedimientos -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="bloque" id="bloque-6">
+  <div class="bloque-header" style="background:#8B0000">
+    Bloque 6 — Procedimientos almacenados
+    <span>20 min — sp_asignar_departamento, sp_trasladar_empleado</span>
+  </div>
+  <div class="bloque-body" id="ejercicios-bloque-6"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- BLOQUE 7 — Triggers -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="bloque" id="bloque-7">
+  <div class="bloque-header" style="background:#4A1942">
+    Bloque 7 — Triggers
+    <span>25 min — BEFORE INSERT, AFTER UPDATE, BEFORE DELETE</span>
+  </div>
+  <div class="bloque-body" id="ejercicios-bloque-7"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- BLOQUE 8 — Reto integrador -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="bloque" id="bloque-8">
+  <div class="bloque-header" style="background:#1A1A2E">
+    Bloque 8 — RETO INTEGRADOR
+    <span>20 min — Sin pistas — usa todo lo aprendido</span>
+  </div>
+  <div class="bloque-body" id="ejercicios-bloque-8"></div>
+</div>
+
+<!-- ACCIONES GLOBALES -->
+<div class="acciones-globales">
+  <button class="btn-global btn-enviar-todo" onclick="enviarTodas()">
+    Enviar todas mis respuestas a Google Sheets
+  </button>
+  <button class="btn-global btn-revelar-todo" onclick="revelarTodas()">
+    Revelar todas las soluciones
+  </button>
+  <button class="btn-global btn-limpiar" onclick="limpiarTodo()">
+    Borrar todas las respuestas
+  </button>
+</div>
+
+<!-- TABLA RESUMEN -->
+<div class="resumen-bloque">
+  <table>
+    <thead>
+      <tr>
+        <th>Punto</th>
+        <th>Tema</th>
+        <th>Estado</th>
+        <th>Caracteres escritos</th>
+      </tr>
+    </thead>
+    <tbody id="tabla-resumen"></tbody>
+  </table>
+</div>
+
+<div style="height:2rem"></div>
+
+<script>
+const EJERCICIOS = [
+  {bloque:1, num:"1.1", titulo:"SELECT con filtros básicos", tiempo:"5 min",
+   enunciado:`Lista todos los empleados ordenados por apellido ascendente.
+Muestra: nombre completo (nombres + apellidos), tipo de documento,
+número de documento, género y estado civil.`,
+   p1:`Para concatenar texto usa el operador || entre columnas.
+Ejemplo: nombres || ' ' || apellidos devuelve 'Juan Pérez'.
+ORDER BY ordena el resultado. ASC = ascendente (A→Z), DESC = descendente (Z→A).`,
+   p2:`SELECT nombres || ' ' || __________ AS nombre_completo,
+       tipo_documento, numero_documento,
+       __________, __________
+FROM   empleados
+ORDER  BY __________;`,
+   sol:`SELECT
+    nombres || ' ' || apellidos  AS nombre_completo,
+    tipo_documento,
+    numero_documento,
+    genero,
+    estado_civil
+FROM  empleados
+ORDER BY apellidos ASC;`},
+
+  {bloque:1, num:"1.2", titulo:"INNER JOIN — empleados con departamento", tiempo:"8 min",
+   enunciado:`Muestra todos los empleados que YA tienen departamento asignado.
+Incluye: nombre completo del empleado, nombre del departamento y municipio.
+Ordena por apellido ascendente.`,
+   p1:`INNER JOIN devuelve SOLO las filas que tienen coincidencia en AMBAS tablas.
+Si un empleado tiene id_departamento = NULL, NO aparece en el resultado.
+Resultado esperado: 10 empleados (Felipe y Juliana no aparecen).`,
+   p2:`SELECT e.nombres || ' ' || e.apellidos  AS empleado,
+       d.__________, d.__________
+FROM   empleados e
+INNER  JOIN departamentos d ON e.__________ = d.__________
+ORDER  BY e.apellidos;`,
+   sol:`SELECT
+    e.nombres || ' ' || e.apellidos  AS empleado,
+    d.nombre_departamento,
+    d.municipio
+FROM  empleados e
+INNER JOIN departamentos d ON e.id_departamento = d.id_departamento
+ORDER BY e.apellidos;
+-- Resultado esperado: 10 filas`},
+
+  {bloque:1, num:"1.3", titulo:"LEFT JOIN — todos los empleados", tiempo:"8 min",
+   enunciado:`Muestra TODOS los empleados, tengan o no departamento asignado.
+Agrega una columna 'estado_asignacion' que diga:
+  'Sin departamento'  si el empleado no tiene departamento.
+  'Asignado'          si el empleado ya tiene departamento.
+Usa COALESCE para mostrar 'Sin departamento' en lugar de NULL.`,
+   p1:`LEFT JOIN devuelve TODAS las filas de la tabla izquierda (empleados).
+Para las filas sin coincidencia, las columnas de la derecha son NULL.
+COALESCE(valor, 'alternativa') reemplaza NULL por el texto alternativo.
+CASE WHEN columna IS NULL THEN '...' ELSE '...' END crea columnas condicionales.`,
+   p2:`SELECT e.nombres || ' ' || e.apellidos AS empleado,
+       COALESCE(d.nombre_departamento, '__________') AS departamento,
+       CASE WHEN d.id_departamento IS NULL
+            THEN '__________'
+            ELSE '__________'
+       END AS estado_asignacion
+FROM   empleados e
+LEFT   JOIN departamentos d ON e.__________ = d.__________;`,
+   sol:`SELECT
+    e.nombres || ' ' || e.apellidos        AS empleado,
+    COALESCE(d.nombre_departamento,
+             'Sin departamento')            AS departamento,
+    CASE WHEN d.id_departamento IS NULL
+         THEN 'Sin departamento'
+         ELSE 'Asignado'
+    END                                    AS estado_asignacion
+FROM  empleados e
+LEFT  JOIN departamentos d ON e.id_departamento = d.id_departamento
+ORDER BY estado_asignacion, e.apellidos;
+-- Resultado esperado: 12 filas (todos los empleados)`},
+
+  {bloque:1, num:"1.4", titulo:"LEFT JOIN — departamentos sin empleados", tiempo:"7 min",
+   enunciado:`Lista los departamentos que NO tienen ningún empleado asignado.
+Muestra: nombre del departamento y municipio.`,
+   p1:`Para encontrar registros sin coincidencia, haz LEFT JOIN y filtra
+WHERE columna_de_la_tabla_derecha IS NULL.
+En este caso: tabla izquierda = departamentos, tabla derecha = empleados.`,
+   p2:`SELECT d.nombre_departamento, d.municipio
+FROM   departamentos d
+LEFT   JOIN empleados e ON d.__________ = e.__________
+WHERE  e.__________ IS NULL;`,
+   sol:`SELECT d.nombre_departamento, d.municipio
+FROM   departamentos d
+LEFT   JOIN empleados e ON d.id_departamento = e.id_departamento
+WHERE  e.id_empleado IS NULL;
+-- Si todos los departamentos tienen empleados, el resultado es vacío.`},
+
+  {bloque:1, num:"1.5", titulo:"FULL OUTER JOIN — visión completa", tiempo:"7 min",
+   enunciado:`Muestra en una sola consulta:
+  a) Los empleados que no tienen departamento asignado.
+  b) Los departamentos que no tienen empleados.
+Agrega la columna 'situacion' que identifique cada caso.`,
+   p1:`FULL OUTER JOIN devuelve TODAS las filas de AMBAS tablas.
+Donde no hay coincidencia, las columnas de la otra tabla son NULL.
+Es la unión completa: LEFT JOIN + RIGHT JOIN sin duplicados.`,
+   p2:`SELECT e.nombres || ' ' || e.apellidos  AS empleado,
+       d.nombre_departamento,
+       CASE
+           WHEN e.id_departamento IS NULL THEN 'Empleado sin departamento'
+           WHEN e.id_empleado     IS NULL THEN 'Departamento sin empleados'
+           ELSE '__________'
+       END AS situacion
+FROM   empleados e
+FULL   OUTER JOIN departamentos d ON e.__________ = d.__________;`,
+   sol:`SELECT
+    e.nombres || ' ' || e.apellidos  AS empleado,
+    d.nombre_departamento,
+    CASE
+        WHEN e.id_departamento IS NULL THEN 'Empleado sin departamento'
+        WHEN e.id_empleado     IS NULL THEN 'Departamento sin empleados'
+        ELSE                                'Relacion completa'
+    END AS situacion
+FROM  empleados e
+FULL  OUTER JOIN departamentos d ON e.id_departamento = d.id_departamento
+ORDER BY situacion, e.apellidos NULLS LAST;`},
+
+  {bloque:2, num:"2.1", titulo:"GROUP BY + funciones agregadas", tiempo:"10 min",
+   enunciado:`Por cada departamento muestra:
+  - Nombre del departamento y municipio.
+  - Total de empleados.
+  - Promedio de edad redondeado a 1 decimal.
+  - Cantidad de empleados de género 'M' y de género 'F'.
+Ordena por total de empleados descendente.`,
+   p1:`COUNT(*) cuenta todas las filas del grupo.
+COUNT(*) FILTER (WHERE condición) cuenta solo las que cumplen la condición.
+ROUND(AVG(expresión), 1) calcula el promedio redondeado a 1 decimal.
+DATE_PART('year', AGE(fecha_nacimiento)) da los años completos de edad.`,
+   p2:`SELECT d.nombre_departamento, d.municipio,
+       COUNT(*)                                           AS total,
+       ROUND(AVG(DATE_PART('year',AGE(e.fecha_nacimiento))),1) AS prom_edad,
+       COUNT(*) FILTER (WHERE e.genero = '__')           AS hombres,
+       COUNT(*) FILTER (WHERE e.genero = '__')           AS mujeres
+FROM   empleados e
+JOIN   departamentos d ON e.__________ = d.__________
+GROUP  BY d.__________, d.__________
+ORDER  BY total __________;`,
+   sol:`SELECT
+    d.nombre_departamento,
+    d.municipio,
+    COUNT(*)                                                    AS total,
+    ROUND(AVG(DATE_PART('year', AGE(e.fecha_nacimiento))), 1)   AS prom_edad,
+    COUNT(*) FILTER (WHERE e.genero = 'M')                      AS hombres,
+    COUNT(*) FILTER (WHERE e.genero = 'F')                      AS mujeres
+FROM  empleados e
+JOIN  departamentos d ON e.id_departamento = d.id_departamento
+GROUP BY d.id_departamento, d.nombre_departamento, d.municipio
+ORDER BY total DESC;`},
+
+  {bloque:2, num:"2.2", titulo:"HAVING — filtrar grupos", tiempo:"8 min",
+   enunciado:`Muestra los departamentos que cumplen AMBAS condiciones:
+  a) Tienen MÁS de 1 empleado.
+  b) El promedio de edad de sus empleados es MAYOR a 25 años.
+Muestra: nombre del departamento, total empleados y promedio de edad.`,
+   p1:`WHERE filtra filas ANTES de agrupar. No puede usar COUNT, AVG, etc.
+HAVING filtra grupos DESPUÉS de agrupar. Puede usar cualquier función de agregación.
+REGLA: Si la condición usa COUNT(*) o AVG(...), SIEMPRE va en HAVING.`,
+   p2:`SELECT d.nombre_departamento,
+       COUNT(*) AS total,
+       ROUND(AVG(DATE_PART('year',AGE(e.fecha_nacimiento))),1) AS prom_edad
+FROM   empleados e
+JOIN   departamentos d ON e.id_departamento = d.id_departamento
+GROUP  BY d.id_departamento, d.nombre_departamento
+HAVING COUNT(*) > __________
+   AND ROUND(AVG(DATE_PART('year',AGE(e.fecha_nacimiento))),1) > __________;`,
+   sol:`SELECT
+    d.nombre_departamento,
+    COUNT(*) AS total,
+    ROUND(AVG(DATE_PART('year', AGE(e.fecha_nacimiento))), 1) AS prom_edad
+FROM  empleados e
+JOIN  departamentos d ON e.id_departamento = d.id_departamento
+GROUP BY d.id_departamento, d.nombre_departamento
+HAVING COUNT(*) > 1
+   AND ROUND(AVG(DATE_PART('year', AGE(e.fecha_nacimiento))), 1) > 25
+ORDER BY prom_edad DESC;`},
+
+  {bloque:2, num:"2.3", titulo:"ORDER BY avanzado — NULLS LAST", tiempo:"6 min",
+   enunciado:`Lista todos los empleados ordenados de mayor a menor edad.
+Los empleados sin fecha de nacimiento deben aparecer al FINAL.
+Muestra: nombre completo, fecha de nacimiento y edad calculada.`,
+   p1:`Puedes ordenar por una expresión calculada, no solo por una columna.
+NULLS LAST coloca las filas con NULL al final del ordenamiento.
+NULLS FIRST las coloca al principio (comportamiento por defecto con DESC).`,
+   p2:`SELECT nombres || ' ' || apellidos  AS empleado,
+       fecha_nacimiento,
+       DATE_PART('year', AGE(fecha_nacimiento))::INTEGER AS edad
+FROM   empleados
+ORDER  BY DATE_PART('year', AGE(fecha_nacimiento)) __________ NULLS __________;`,
+   sol:`SELECT
+    nombres || ' ' || apellidos                        AS empleado,
+    fecha_nacimiento,
+    DATE_PART('year', AGE(fecha_nacimiento))::INTEGER  AS edad
+FROM  empleados
+ORDER BY DATE_PART('year', AGE(fecha_nacimiento)) DESC NULLS LAST;`},
+
+  {bloque:2, num:"2.4", titulo:"DISTINCT y DISTINCT ON", tiempo:"6 min",
+   enunciado:`a) Lista los municipios distintos donde hay departamentos registrados.
+b) Usando DISTINCT ON, obtén el empleado registrado más recientemente
+   por cada departamento.
+   Muestra: nombre del empleado, nombre del departamento y fecha de registro.`,
+   p1:`DISTINCT elimina filas completamente duplicadas del resultado.
+DISTINCT ON (col) devuelve la PRIMERA fila de cada grupo definido por col.
+ORDER BY debe comenzar con la misma columna del DISTINCT ON.
+El orden del ORDER BY determina cuál fila gana por grupo.`,
+   p2:`-- a)
+SELECT DISTINCT __________ FROM departamentos ORDER BY __________;
+
+-- b)
+SELECT DISTINCT ON (e.id_departamento)
+       e.nombres || ' ' || e.apellidos  AS empleado,
+       d.nombre_departamento,
+       e.creado_en
+FROM   empleados e
+JOIN   departamentos d ON e.id_departamento = d.id_departamento
+ORDER  BY e.__________, e.creado_en __________;`,
+   sol:`-- a) Municipios distintos:
+SELECT DISTINCT municipio FROM departamentos ORDER BY municipio;
+
+-- b) Empleado más reciente por departamento:
+SELECT DISTINCT ON (e.id_departamento)
+    e.nombres || ' ' || e.apellidos  AS empleado,
+    d.nombre_departamento,
+    e.creado_en
+FROM  empleados e
+JOIN  departamentos d ON e.id_departamento = d.id_departamento
+ORDER BY e.id_departamento, e.creado_en DESC;`},
+
+  {bloque:3, num:"3.1", titulo:"Subconsulta escalar", tiempo:"7 min",
+   enunciado:`Lista los empleados cuya edad supera el promedio de edad
+de TODOS los empleados que tienen fecha de nacimiento registrada.
+Muestra: nombre completo, edad y el promedio general.`,
+   p1:`Una subconsulta escalar devuelve UN SOLO valor (una fila, una columna).
+Se usa en el WHERE como si fuera un número.
+(SELECT AVG(...) FROM ...) calcula el promedio de toda la tabla.
+En el SELECT también puedes incluirla como columna calculada.`,
+   p2:`SELECT nombres || ' ' || apellidos AS empleado,
+       DATE_PART('year', AGE(fecha_nacimiento))::INTEGER AS edad,
+       (SELECT ROUND(AVG(DATE_PART('year',AGE(fecha_nacimiento))),1)
+        FROM   empleados
+        WHERE  fecha_nacimiento IS NOT NULL) AS promedio_general
+FROM   empleados
+WHERE  DATE_PART('year', AGE(fecha_nacimiento)) >
+       (SELECT __________(DATE_PART('year',AGE(fecha_nacimiento)))
+        FROM   empleados
+        WHERE  __________ IS NOT NULL)
+ORDER  BY edad DESC;`,
+   sol:`SELECT
+    nombres || ' ' || apellidos                        AS empleado,
+    DATE_PART('year', AGE(fecha_nacimiento))::INTEGER  AS edad,
+    (SELECT ROUND(AVG(DATE_PART('year', AGE(fecha_nacimiento))), 1)
+     FROM   empleados
+     WHERE  fecha_nacimiento IS NOT NULL)              AS promedio_general
+FROM  empleados
+WHERE DATE_PART('year', AGE(fecha_nacimiento)) >
+      (SELECT AVG(DATE_PART('year', AGE(fecha_nacimiento)))
+       FROM   empleados
+       WHERE  fecha_nacimiento IS NOT NULL)
+ORDER BY edad DESC;`},
+
+  {bloque:3, num:"3.2", titulo:"Subconsulta en FROM", tiempo:"7 min",
+   enunciado:`Muestra los departamentos que tienen MÁS empleados
+que el promedio de empleados por departamento.
+Muestra: nombre del departamento, total de empleados y el promedio general.`,
+   p1:`Puedes usar un SELECT completo dentro del FROM como si fuera una tabla.
+Esa tabla temporal debe tener un alias: FROM (SELECT ...) AS alias.
+Luego puedes hacer WHERE, JOIN o comparaciones sobre sus columnas.`,
+   p2:`SELECT nombre_departamento, total_empleados
+FROM (
+    SELECT d.nombre_departamento,
+           COUNT(e.id_empleado) AS total_empleados
+    FROM   departamentos d
+    LEFT   JOIN empleados e ON d.__________ = e.__________
+    GROUP  BY d.__________, d.__________
+) AS resumen
+WHERE total_empleados > (
+    SELECT AVG(conteo) FROM (
+        SELECT COUNT(*) AS conteo FROM empleados
+        GROUP BY __________) AS sub2);`,
+   sol:`SELECT nombre_departamento, total_empleados
+FROM (
+    SELECT d.nombre_departamento,
+           COUNT(e.id_empleado) AS total_empleados
+    FROM   departamentos d
+    LEFT   JOIN empleados e ON d.id_departamento = e.id_departamento
+    GROUP  BY d.id_departamento, d.nombre_departamento
+) AS resumen
+WHERE total_empleados > (
+    SELECT AVG(conteo)
+    FROM (SELECT COUNT(*) AS conteo FROM empleados
+          WHERE id_departamento IS NOT NULL
+          GROUP BY id_departamento) AS sub2
+)
+ORDER BY total_empleados DESC;`},
+
+  {bloque:3, num:"3.3", titulo:"EXISTS", tiempo:"6 min",
+   enunciado:`Lista los departamentos que tienen AL MENOS un empleado con estado civil 'Casado'.
+Muestra: nombre del departamento y municipio.`,
+   p1:`EXISTS devuelve TRUE si la subconsulta devuelve AL MENOS una fila.
+Es más eficiente que COUNT(*) > 0 para este caso.
+La subconsulta de EXISTS puede referenciar la tabla externa.
+SELECT 1 dentro del EXISTS es convención: no importa qué se selecciona.`,
+   p2:`SELECT d.nombre_departamento, d.municipio
+FROM   departamentos d
+WHERE  EXISTS (
+    SELECT 1 FROM empleados e
+    WHERE  e.id_departamento = d.__________
+      AND  e.estado_civil    = '__________'
+);`,
+   sol:`SELECT d.nombre_departamento, d.municipio
+FROM   departamentos d
+WHERE  EXISTS (
+    SELECT 1
+    FROM   empleados e
+    WHERE  e.id_departamento = d.id_departamento
+      AND  e.estado_civil    = 'Casado'
+)
+ORDER BY d.nombre_departamento;`},
+
+  {bloque:4, num:"4.1", titulo:"fn_edad — calcular edad en años", tiempo:"8 min",
+   enunciado:`Crea la función fn_edad(p_fecha DATE) que reciba una fecha de nacimiento
+y retorne la edad en años completos como INTEGER.
+Si la fecha es NULL, debe retornar NULL.
+Luego úsala en un SELECT para mostrar la edad de cada empleado.`,
+   p1:`AGE(fecha) calcula el intervalo exacto desde la fecha hasta HOY.
+DATE_PART('year', AGE(fecha)) extrae solo los años de ese intervalo.
+::INTEGER convierte el resultado a entero (sin decimales).
+IF p_fecha IS NULL THEN RETURN NULL; END IF; maneja el caso nulo.`,
+   p2:`CREATE OR REPLACE FUNCTION fn_edad(p_fecha DATE)
+RETURNS INTEGER AS $$
+BEGIN
+    IF p_fecha IS NULL THEN RETURN __________; END IF;
+    RETURN DATE_PART('year', AGE(__________))::INTEGER;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Uso:
+SELECT nombres || ' ' || apellidos AS empleado,
+       fn_edad(__________) AS edad
+FROM   empleados
+ORDER  BY edad DESC NULLS LAST;`,
+   sol:`CREATE OR REPLACE FUNCTION fn_edad(p_fecha DATE)
+RETURNS INTEGER AS $$
+BEGIN
+    IF p_fecha IS NULL THEN RETURN NULL; END IF;
+    RETURN DATE_PART('year', AGE(p_fecha))::INTEGER;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Verificar:
+SELECT fn_edad('1988-03-15');
+
+-- Uso en consulta:
+SELECT
+    nombres || ' ' || apellidos  AS empleado,
+    fecha_nacimiento,
+    fn_edad(fecha_nacimiento)    AS edad
+FROM  empleados
+ORDER BY edad DESC NULLS LAST;`},
+
+  {bloque:4, num:"4.2", titulo:"fn_empleados_por_depto", tiempo:"8 min",
+   enunciado:`Crea la función fn_empleados_por_depto(p_id_depto INTEGER)
+que retorne el total de empleados de ese departamento como INTEGER.
+Si el departamento no existe, debe retornar -1.
+Úsala en un SELECT para listar todos los departamentos con su conteo.`,
+   p1:`SELECT COUNT(*) INTO v_variable FROM tabla WHERE condición;
+captura el resultado del conteo en la variable declarada.
+IF NOT EXISTS(SELECT 1 FROM tabla WHERE condición) verifica existencia.
+RETURN -1 es la señal de error acordada para este caso.`,
+   p2:`CREATE OR REPLACE FUNCTION fn_empleados_por_depto(p_id_depto INTEGER)
+RETURNS INTEGER AS $$
+DECLARE v_total INTEGER;
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM departamentos
+                  WHERE id_departamento = __________) THEN
+        RETURN __________;
+    END IF;
+    SELECT COUNT(*) INTO __________
+    FROM   empleados
+    WHERE  id_departamento = __________;
+    RETURN __________;
+END;
+$$ LANGUAGE plpgsql;`,
+   sol:`CREATE OR REPLACE FUNCTION fn_empleados_por_depto(p_id_depto INTEGER)
+RETURNS INTEGER AS $$
+DECLARE v_total INTEGER;
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM departamentos
+        WHERE  id_departamento = p_id_depto
+    ) THEN
+        RETURN -1;
+    END IF;
+    SELECT COUNT(*) INTO v_total
+    FROM   empleados
+    WHERE  id_departamento = p_id_depto;
+    RETURN v_total;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Uso:
+SELECT nombre_departamento,
+       fn_empleados_por_depto(id_departamento) AS total
+FROM  departamentos ORDER BY total DESC;
+
+SELECT fn_empleados_por_depto(99);  -- debe devolver -1`},
+
+  {bloque:4, num:"4.3", titulo:"fn_resumen_empleado — texto formateado", tiempo:"9 min",
+   enunciado:`Crea la función fn_resumen_empleado(p_id INTEGER) que retorne un TEXT:
+  'Juan Pérez | Dpto: Sistemas | Edad: 32 años'
+  Si no tiene departamento: 'Juan Pérez | Sin departamento | Edad: 32 años'
+  Si no existe: 'Empleado no encontrado'
+Usa la función fn_edad que ya creaste.`,
+   p1:`INTO STRICT lanza NO_DATA_FOUND automáticamente si no hay filas.
+COALESCE(d.nombre_departamento, 'Sin departamento') maneja el NULL del LEFT JOIN.
+El bloque EXCEPTION WHEN NO_DATA_FOUND captura ese error.
+Concatena el resultado final con || entre variables.`,
+   p2:`DECLARE
+    v_nombre TEXT; v_depto TEXT; v_edad INTEGER;
+BEGIN
+    SELECT e.nombres||' '||e.apellidos,
+           COALESCE(d.nombre_departamento,'__________'),
+           fn_edad(e.fecha_nacimiento)
+    INTO   STRICT v_nombre, v_depto, v_edad
+    FROM   empleados e
+    LEFT   JOIN departamentos d ON e.__________ = d.__________
+    WHERE  e.id_empleado = __________;
+    RETURN v_nombre||' | Dpto: '||v_depto||' | Edad: '||v_edad||' años';
+EXCEPTION
+    WHEN NO_DATA_FOUND THEN RETURN '__________';
+END;`,
+   sol:`CREATE OR REPLACE FUNCTION fn_resumen_empleado(p_id INTEGER)
+RETURNS TEXT AS $$
+DECLARE
+    v_nombre TEXT;
+    v_depto  TEXT;
+    v_edad   INTEGER;
+BEGIN
+    SELECT
+        e.nombres || ' ' || e.apellidos,
+        COALESCE(d.nombre_departamento, 'Sin departamento'),
+        fn_edad(e.fecha_nacimiento)
+    INTO STRICT v_nombre, v_depto, v_edad
+    FROM  empleados e
+    LEFT  JOIN departamentos d ON e.id_departamento = d.id_departamento
+    WHERE e.id_empleado = p_id;
+
+    RETURN v_nombre || ' | Dpto: ' || v_depto || ' | Edad: '
+           || COALESCE(v_edad::TEXT, 'N/D') || ' años';
+EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+        RETURN 'Empleado no encontrado';
+END;
+$$ LANGUAGE plpgsql;
+
+SELECT fn_resumen_empleado(1);
+SELECT fn_resumen_empleado(11);
+SELECT fn_resumen_empleado(99);`},
+
+  {bloque:5, num:"5.1", titulo:"vista_empleados_completa", tiempo:"7 min",
+   enunciado:`Crea la vista vista_empleados_completa que muestre de cada empleado:
+nombre completo, tipo y número de documento, género,
+edad calculada con fn_edad, nombre del departamento
+('Sin departamento' si no tiene) y municipio.
+Incluye empleados sin departamento (LEFT JOIN).
+Luego consulta la vista para listar solo los empleados de Itagüí.`,
+   p1:`CREATE OR REPLACE VIEW nombre AS SELECT ...;  crea la vista.
+SELECT * FROM nombre_vista WHERE condición;  la consulta como tabla.
+La vista re-ejecuta el SELECT cada vez que la consultas.
+Usa la función ya creada: fn_edad(e.fecha_nacimiento).`,
+   p2:`CREATE OR REPLACE VIEW vista_empleados_completa AS
+SELECT e.nombres||' '||e.apellidos     AS nombre_completo,
+       e.tipo_documento, e.numero_documento, e.genero,
+       fn_edad(e.__________)            AS edad,
+       COALESCE(d.__________,
+                'Sin departamento')     AS departamento,
+       d.__________                    AS municipio
+FROM   empleados e
+LEFT   JOIN departamentos d ON e.__________ = d.__________;`,
+   sol:`CREATE OR REPLACE VIEW vista_empleados_completa AS
+SELECT
+    e.nombres || ' ' || e.apellidos        AS nombre_completo,
+    e.tipo_documento,
+    e.numero_documento,
+    e.genero,
+    fn_edad(e.fecha_nacimiento)             AS edad,
+    COALESCE(d.nombre_departamento,
+             'Sin departamento')            AS departamento,
+    d.municipio
+FROM  empleados e
+LEFT  JOIN departamentos d ON e.id_departamento = d.id_departamento;
+
+-- Consultar empleados de Itagüí:
+SELECT * FROM vista_empleados_completa
+WHERE  municipio = 'Itagüí'
+ORDER  BY nombre_completo;`},
+
+  {bloque:5, num:"5.2", titulo:"vista_resumen_departamentos", tiempo:"8 min",
+   enunciado:`Crea la vista vista_resumen_departamentos que muestre por departamento:
+nombre, municipio, total de empleados, promedio de edad,
+cantidad de hombres y cantidad de mujeres.
+Incluye departamentos aunque no tengan empleados (LEFT JOIN, valores en 0).
+Luego consulta la vista para ver solo departamentos con más de 1 empleado.`,
+   p1:`Las vistas pueden contener GROUP BY, JOIN y funciones de agregación.
+COALESCE(COUNT(e.id_empleado), 0) garantiza 0 en lugar de NULL.
+Una vista con GROUP BY NO es directamente actualizable.`,
+   p2:`CREATE OR REPLACE VIEW vista_resumen_departamentos AS
+SELECT d.nombre_departamento, d.municipio,
+       COUNT(e.id_empleado)                           AS total,
+       ROUND(AVG(fn_edad(e.fecha_nacimiento)),1)      AS prom_edad,
+       COUNT(*) FILTER (WHERE e.genero = '__')        AS hombres,
+       COUNT(*) FILTER (WHERE e.genero = '__')        AS mujeres
+FROM   departamentos d
+LEFT   JOIN empleados e ON d.__________ = e.__________
+GROUP  BY d.__________, d.__________, d.__________;`,
+   sol:`CREATE OR REPLACE VIEW vista_resumen_departamentos AS
+SELECT
+    d.nombre_departamento,
+    d.municipio,
+    COUNT(e.id_empleado)                               AS total,
+    ROUND(AVG(fn_edad(e.fecha_nacimiento)), 1)         AS prom_edad,
+    COUNT(*) FILTER (WHERE e.genero = 'M')             AS hombres,
+    COUNT(*) FILTER (WHERE e.genero = 'F')             AS mujeres
+FROM  departamentos d
+LEFT  JOIN empleados e ON d.id_departamento = e.id_departamento
+GROUP BY d.id_departamento, d.nombre_departamento, d.municipio;
+
+SELECT * FROM vista_resumen_departamentos
+WHERE  total > 1 ORDER BY total DESC;`},
+
+  {bloque:6, num:"6.1", titulo:"sp_asignar_departamento", tiempo:"10 min",
+   enunciado:`Crea el procedimiento sp_asignar_departamento(p_id_emp INT, p_id_dep INT).
+Debe:
+  a) Verificar que el empleado existe. Si no, RAISE EXCEPTION.
+  b) Verificar que el departamento existe. Si no, RAISE EXCEPTION.
+  c) Actualizar id_departamento y actualizado_en del empleado.
+  d) Emitir RAISE NOTICE confirmando nombre del empleado y departamento.
+Prueba con IDs válidos y luego con IDs inexistentes.`,
+   p1:`IF NOT EXISTS(SELECT 1 FROM tabla WHERE condición) THEN
+    RAISE EXCEPTION 'Mensaje con %', variable;
+END IF;
+El % en RAISE EXCEPTION inserta el valor de la variable siguiente.
+RAISE NOTICE 'Texto % y %', v1, v2; muestra mensaje sin detener la ejecución.`,
+   p2:`IF NOT EXISTS(SELECT 1 FROM empleados
+              WHERE id_empleado = __________) THEN
+    RAISE EXCEPTION 'Empleado % no existe.', __________;
+END IF;
+...
+UPDATE empleados
+SET id_departamento = __________, actualizado_en = NOW()
+WHERE  id_empleado = __________;
+RAISE NOTICE '% asignado a %.', v_nombre, v_depto;`,
+   sol:`CREATE OR REPLACE PROCEDURE sp_asignar_departamento(
+    p_id_emp INTEGER,
+    p_id_dep INTEGER
+)
+AS $$
+DECLARE
+    v_nombre TEXT;
+    v_depto  TEXT;
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM empleados WHERE id_empleado = p_id_emp
+    ) THEN
+        RAISE EXCEPTION 'Empleado % no existe.', p_id_emp;
+    END IF;
+    IF NOT EXISTS (
+        SELECT 1 FROM departamentos WHERE id_departamento = p_id_dep
+    ) THEN
+        RAISE EXCEPTION 'Departamento % no existe.', p_id_dep;
+    END IF;
+    SELECT nombres || ' ' || apellidos INTO v_nombre
+    FROM   empleados WHERE id_empleado = p_id_emp;
+    SELECT nombre_departamento INTO v_depto
+    FROM   departamentos WHERE id_departamento = p_id_dep;
+    UPDATE empleados
+    SET    id_departamento = p_id_dep, actualizado_en = NOW()
+    WHERE  id_empleado = p_id_emp;
+    RAISE NOTICE '% asignado exitosamente a %.', v_nombre, v_depto;
+END;
+$$ LANGUAGE plpgsql;
+
+CALL sp_asignar_departamento(11, 1);
+CALL sp_asignar_departamento(99, 1);`},
+
+  {bloque:6, num:"6.2", titulo:"sp_trasladar_empleado", tiempo:"10 min",
+   enunciado:`Crea sp_trasladar_empleado(p_id_emp INT, p_id_dep_nuevo INT).
+Debe:
+  a) Verificar que el empleado tiene departamento asignado actualmente.
+     Si no tiene, RAISE EXCEPTION.
+  b) Verificar que el nuevo departamento es DIFERENTE al actual.
+     Si es el mismo, RAISE EXCEPTION.
+  c) Realizar el traslado y emitir RAISE NOTICE con el departamento
+     anterior y el nuevo.`,
+   p1:`SELECT columna INTO v_variable FROM tabla WHERE condición;
+guarda el valor en la variable para usarlo después.
+IF v_depto_actual IS NULL THEN  verifica si no tiene departamento.
+IF v_depto_actual = p_id_dep_nuevo THEN  verifica si es el mismo.`,
+   p2:`SELECT id_departamento, nombres||' '||apellidos
+INTO   v_depto_actual, v_nombre_emp
+FROM   empleados WHERE id_empleado = __________;
+
+IF v_depto_actual IS NULL THEN
+    RAISE EXCEPTION '% no tiene departamento. Use sp_asignar_departamento.',
+        __________;
+END IF;
+IF v_depto_actual = __________ THEN
+    RAISE EXCEPTION 'El empleado ya pertenece a ese departamento.';
+END IF;`,
+   sol:`CREATE OR REPLACE PROCEDURE sp_trasladar_empleado(
+    p_id_emp       INTEGER,
+    p_id_dep_nuevo INTEGER
+)
+AS $$
+DECLARE
+    v_depto_actual  INTEGER;
+    v_nombre_emp    TEXT;
+    v_nombre_ant    TEXT;
+    v_nombre_nuevo  TEXT;
+BEGIN
+    SELECT id_departamento, nombres || ' ' || apellidos
+    INTO   v_depto_actual, v_nombre_emp
+    FROM   empleados WHERE id_empleado = p_id_emp;
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Empleado % no existe.', p_id_emp;
+    END IF;
+    IF v_depto_actual IS NULL THEN
+        RAISE EXCEPTION '% no tiene departamento asignado.', v_nombre_emp;
+    END IF;
+    IF v_depto_actual = p_id_dep_nuevo THEN
+        RAISE EXCEPTION 'El empleado ya pertenece a ese departamento.';
+    END IF;
+    SELECT nombre_departamento INTO v_nombre_ant
+    FROM   departamentos WHERE id_departamento = v_depto_actual;
+    SELECT nombre_departamento INTO v_nombre_nuevo
+    FROM   departamentos WHERE id_departamento = p_id_dep_nuevo;
+    UPDATE empleados
+    SET    id_departamento = p_id_dep_nuevo, actualizado_en = NOW()
+    WHERE  id_empleado = p_id_emp;
+    RAISE NOTICE '% trasladado de % a %.', v_nombre_emp, v_nombre_ant, v_nombre_nuevo;
+END;
+$$ LANGUAGE plpgsql;
+
+CALL sp_trasladar_empleado(1, 3);`},
+
+  {bloque:7, num:"7.1", titulo:"BEFORE INSERT — normalizar y validar", tiempo:"8 min",
+   enunciado:`Crea un trigger BEFORE INSERT en empleados que:
+  a) Convierta nombres y apellidos a INITCAP.
+  b) Elimine espacios al inicio y al final con TRIM.
+  c) Elimine espacios del número de documento con REPLACE.
+  d) Valide que el empleado sea mayor de 18 años.
+     Si es menor, lance RAISE EXCEPTION.
+Prueba con nombres en minúscula y uno con menor de edad.`,
+   p1:`NEW contiene los datos que se van a insertar. Puedes modificarlos antes de guardar.
+NEW.nombres := INITCAP(TRIM(NEW.nombres)); normaliza el nombre.
+INITCAP('juan pablo') → 'Juan Pablo'
+RETURN NEW permite que el INSERT continúe con los datos modificados.
+RETURN NULL cancelaría el INSERT.`,
+   p2:`NEW.nombres   := INITCAP(TRIM(NEW.__________));
+NEW.apellidos := INITCAP(TRIM(NEW.__________));
+NEW.numero_documento := REPLACE(NEW.__________, ' ', '');
+IF DATE_PART('year', AGE(NEW.__________)) < 18 THEN
+    RAISE EXCEPTION 'El empleado debe ser mayor de 18 años.';
+END IF;
+RETURN __________;
+
+CREATE TRIGGER trg_normalizar_empleado
+__________ INSERT ON empleados
+FOR EACH ROW
+EXECUTE FUNCTION fn_trg_normalizar_empleado();`,
+   sol:`CREATE OR REPLACE FUNCTION fn_trg_normalizar_empleado()
+RETURNS TRIGGER AS $$
+BEGIN
+    NEW.nombres   := INITCAP(TRIM(NEW.nombres));
+    NEW.apellidos := INITCAP(TRIM(NEW.apellidos));
+    NEW.numero_documento := REPLACE(TRIM(NEW.numero_documento), ' ', '');
+    IF NEW.fecha_nacimiento IS NOT NULL AND
+       DATE_PART('year', AGE(NEW.fecha_nacimiento)) < 18 THEN
+        RAISE EXCEPTION
+            'El empleado debe ser mayor de 18 años. Fecha: %',
+            NEW.fecha_nacimiento;
+    END IF;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_normalizar_empleado
+BEFORE INSERT ON empleados
+FOR EACH ROW
+EXECUTE FUNCTION fn_trg_normalizar_empleado();`},
+
+  {bloque:7, num:"7.2", titulo:"AFTER UPDATE — auditoría automática", tiempo:"9 min",
+   enunciado:`Crea un trigger AFTER UPDATE en empleados que:
+  a) Registre en log_empleados cuando cambie el celular.
+  b) Registre en log_empleados cuando cambie id_departamento.
+  c) Actualice automáticamente actualizado_en = NOW().
+Usa IS DISTINCT FROM para comparar (maneja NULL correctamente).
+Prueba cambiando el celular de un empleado y verifica el log.`,
+   p1:`OLD tiene los valores ANTES del UPDATE.
+NEW tiene los valores DESPUÉS del UPDATE.
+IS DISTINCT FROM es preferible a <> porque funciona con NULL.
+NULL <> 'valor' da NULL (no TRUE), por eso IS DISTINCT FROM es seguro.`,
+   p2:`IF OLD.celular IS DISTINCT FROM NEW.__________ THEN
+    INSERT INTO log_empleados (id_empleado,campo_modificado,valor_anterior,valor_nuevo)
+    VALUES (OLD.__________,'celular',OLD.celular,NEW.celular);
+END IF;
+IF OLD.id_departamento IS DISTINCT FROM NEW.__________ THEN
+    INSERT INTO log_empleados (id_empleado,campo_modificado,valor_anterior,valor_nuevo)
+    VALUES (OLD.__________, 'id_departamento',
+            OLD.id_departamento::TEXT, NEW.id_departamento::TEXT);
+END IF;
+UPDATE empleados SET actualizado_en = NOW()
+WHERE id_empleado = NEW.__________;
+RETURN __________;
+
+CREATE TRIGGER trg_auditoria_empleado
+__________ UPDATE OF celular, id_departamento ON empleados
+FOR EACH ROW EXECUTE FUNCTION fn_trg_auditoria_empleado();`,
+   sol:`CREATE OR REPLACE FUNCTION fn_trg_auditoria_empleado()
+RETURNS TRIGGER AS $$
+BEGIN
+    IF OLD.celular IS DISTINCT FROM NEW.celular THEN
+        INSERT INTO log_empleados
+            (id_empleado, campo_modificado, valor_anterior, valor_nuevo)
+        VALUES (OLD.id_empleado, 'celular', OLD.celular, NEW.celular);
+    END IF;
+    IF OLD.id_departamento IS DISTINCT FROM NEW.id_departamento THEN
+        INSERT INTO log_empleados
+            (id_empleado, campo_modificado, valor_anterior, valor_nuevo)
+        VALUES (OLD.id_empleado, 'id_departamento',
+                OLD.id_departamento::TEXT, NEW.id_departamento::TEXT);
+    END IF;
+    UPDATE empleados SET actualizado_en = NOW()
+    WHERE  id_empleado = NEW.id_empleado;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_auditoria_empleado
+AFTER UPDATE OF celular, id_departamento ON empleados
+FOR EACH ROW
+EXECUTE FUNCTION fn_trg_auditoria_empleado();`},
+
+  {bloque:7, num:"7.3", titulo:"BEFORE DELETE — proteger y archivar", tiempo:"8 min",
+   enunciado:`Crea un trigger BEFORE DELETE en empleados que:
+  a) IMPIDA eliminar empleados que tienen departamento asignado.
+     Lanza RAISE EXCEPTION con nombre del empleado y su departamento.
+  b) Si NO tiene departamento, PERMITE el DELETE pero primero
+     inserta en log_empleados con campo_modificado = 'ELIMINADO'.
+Prueba con un empleado con departamento (debe fallar) y uno sin departamento.`,
+   p1:`OLD tiene los datos del registro que se va a eliminar.
+RETURN OLD permite que el DELETE continúe eliminando la fila.
+RETURN NULL cancela el DELETE (la fila NO se elimina).
+RAISE EXCEPTION también cancela el DELETE y hace ROLLBACK.`,
+   p2:`IF OLD.id_departamento IS NOT NULL THEN
+    SELECT nombre_departamento INTO v_depto
+    FROM   departamentos WHERE id_departamento = OLD.__________;
+    RAISE EXCEPTION
+        'No se puede eliminar a % porque pertenece al departamento %.',
+        OLD.nombres||' '||OLD.__________, v_depto;
+END IF;
+INSERT INTO log_empleados (id_empleado, campo_modificado, valor_anterior)
+VALUES (OLD.__________, '__________', OLD.nombres||' '||OLD.apellidos);
+RETURN __________;
+
+CREATE TRIGGER trg_proteger_empleado
+__________ DELETE ON empleados
+FOR EACH ROW EXECUTE FUNCTION fn_trg_proteger_empleado();`,
+   sol:`CREATE OR REPLACE FUNCTION fn_trg_proteger_empleado()
+RETURNS TRIGGER AS $$
+DECLARE v_depto TEXT;
+BEGIN
+    IF OLD.id_departamento IS NOT NULL THEN
+        SELECT nombre_departamento INTO v_depto
+        FROM   departamentos
+        WHERE  id_departamento = OLD.id_departamento;
+        RAISE EXCEPTION
+            'No se puede eliminar a % porque pertenece al departamento %.',
+            OLD.nombres || ' ' || OLD.apellidos, v_depto;
+    END IF;
+    INSERT INTO log_empleados
+        (id_empleado, campo_modificado, valor_anterior)
+    VALUES
+        (OLD.id_empleado, 'ELIMINADO',
+         OLD.nombres || ' ' || OLD.apellidos);
+    RETURN OLD;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_proteger_empleado
+BEFORE DELETE ON empleados
+FOR EACH ROW
+EXECUTE FUNCTION fn_trg_proteger_empleado();`},
+
+  {bloque:8, num:"8.1", titulo:"RETO INTEGRADOR — sin pistas", tiempo:"20 min",
+   esReto: true,
+   enunciado:`Sin pistas. Usa todo lo aprendido. Escribe una consulta con WITH (CTE) que:
+
+1. Calcule por departamento: nombre, municipio, total empleados,
+   promedio de edad (usa fn_edad), cantidad de hombres y mujeres.
+
+2. Muestre SOLO los departamentos con más de 1 empleado.
+
+3. Agregue columna 'clasificacion':
+   'GRANDE'  → más de 3 empleados
+   'MEDIANO' → 2 o 3 empleados
+   'PEQUEÑO' → exactamente 1 empleado
+
+4. Agregue columna 'genero_predominante':
+   'Mayoría masculina'  → hombres > mujeres
+   'Mayoría femenina'   → mujeres > hombres
+   'Equilibrado'        → son iguales
+
+5. Ordena por total de empleados descendente,
+   luego por promedio de edad descendente.`,
+   p1:"",
+   p2:"",
+   sol:`WITH estadisticas AS (
+    SELECT
+        d.nombre_departamento,
+        d.municipio,
+        COUNT(e.id_empleado)                                AS total,
+        ROUND(AVG(fn_edad(e.fecha_nacimiento)), 1)          AS prom_edad,
+        COUNT(*) FILTER (WHERE e.genero = 'M')              AS hombres,
+        COUNT(*) FILTER (WHERE e.genero = 'F')              AS mujeres
+    FROM  departamentos d
+    LEFT  JOIN empleados e ON d.id_departamento = e.id_departamento
+    GROUP BY d.id_departamento, d.nombre_departamento, d.municipio
+    HAVING COUNT(e.id_empleado) > 1
+)
+SELECT
+    nombre_departamento,
+    municipio,
+    total,
+    prom_edad,
+    hombres,
+    mujeres,
+    CASE
+        WHEN total > 3  THEN 'GRANDE'
+        WHEN total >= 2 THEN 'MEDIANO'
+        ELSE                 'PEQUEÑO'
+    END AS clasificacion,
+    CASE
+        WHEN hombres > mujeres THEN 'Mayoría masculina'
+        WHEN mujeres > hombres THEN 'Mayoría femenina'
+        ELSE                        'Equilibrado'
+    END AS genero_predominante
+FROM  estadisticas
+ORDER BY total DESC, prom_edad DESC;`},
+];
+
+const respuestasGuardadas = {};
+let solveAll = false;
+
+function init() {
+  const hoy = new Date().toISOString().split('T')[0];
+  document.getElementById('aprendiz-fecha').value = hoy;
+
+  [1,2,3,4,5,6,7,8].forEach(b => {
+    const cont = document.getElementById(`ejercicios-bloque-${b}`);
+    if (!cont) return;
+    EJERCICIOS.filter(e => e.bloque === b).forEach(ej => {
+      cont.appendChild(crearEjercicio(ej));
+    });
+  });
+
+  actualizarProgreso();
+  generarTablaResumen();
+}
+
+function crearEjercicio(ej) {
+  const div = document.createElement('div');
+  div.className = 'ejercicio';
+  div.id = `ej-${ej.num.replace('.', '_')}`;
+
+  const esReto = ej.esReto || false;
+
+  div.innerHTML = `
+    <div class="ej-header">
+      <span class="ej-num">Punto ${ej.num}</span>
+      <span class="ej-tiempo">${ej.tiempo}</span>
+    </div>
+    <div class="ej-titulo">${ej.titulo}</div>
+    <div class="enunciado">${ej.enunciado}</div>
+    ${!esReto ? `
+    <div class="pistas-toggle">
+      <button class="btn-pista btn-pista-1" onclick="togglePista(this, 'p1-${ej.num.replace('.','_')}')">
+        Ver Pista 1 — Concepto
+      </button>
+      <button class="btn-pista btn-pista-2" onclick="togglePista(this, 'p2-${ej.num.replace('.','_')}')">
+        Ver Pista 2 — Estructura SQL
+      </button>
+    </div>
+    <div class="pista-box pista1" id="p1-${ej.num.replace('.','_')}">
+      <label>PISTA 1 — CONCEPTO CLAVE</label>${ej.p1}
+    </div>
+    <div class="pista-box pista2" id="p2-${ej.num.replace('.','_')}">
+      <label>PISTA 2 — ESTRUCTURA SQL (completa los espacios en blanco)</label>${ej.p2}
+    </div>
+    ` : ''}
+    <div class="respuesta-label">Escribe tu solución SQL aquí:</div>
+    <textarea class="respuesta-area" id="resp-${ej.num.replace('.','_')}"
+      placeholder="-- Escribe tu SQL aquí..."
+      oninput="onRespuestaChange('${ej.num}')"></textarea>
+    <div class="ej-actions">
+      <button class="btn-guardar" id="btn-${ej.num.replace('.','_')}"
+        onclick="guardarRespuesta('${ej.num}')">
+        Guardar respuesta
+      </button>
+      <div class="estado-guardado" id="ok-${ej.num.replace('.','_')}">
+        ✓ Respuesta guardada
+      </div>
+    </div>
+    <div class="solucion-box" id="sol-${ej.num.replace('.','_')}">
+      <div class="solucion-header">SOLUCIÓN COMPLETA — compara con tu respuesta</div>
+      <div class="solucion-cod">${ej.sol}</div>
+    </div>
+  `;
+  return div;
+}
+
+function togglePista(btn, id) {
+  const box = document.getElementById(id);
+  if (box.classList.contains('visible')) {
+    box.classList.remove('visible');
+    btn.classList.remove('active');
+  } else {
+    box.classList.add('visible');
+    btn.classList.add('active');
+  }
+}
+
+function onRespuestaChange(num) {
+  const key = num.replace('.', '_');
+  const ta = document.getElementById(`resp-${key}`);
+  const ok = document.getElementById(`ok-${key}`);
+  if (ok) { ok.classList.remove('visible'); }
+  ta.classList.remove('guardada');
+  actualizarProgreso();
+  generarTablaResumen();
+}
+
+function guardarRespuesta(num) {
+  const key = num.replace('.', '_');
+  const ta  = document.getElementById(`resp-${key}`);
+  const ok  = document.getElementById(`ok-${key}`);
+  const val = ta.value.trim();
+
+  if (!val) { alert('Escribe algo antes de guardar.'); return; }
+
+  respuestasGuardadas[num] = {
+    texto: val,
+    ts: new Date().toISOString(),
+  };
+
+  ta.classList.add('guardada');
+  ok.classList.add('visible');
+  actualizarProgreso();
+  generarTablaResumen();
+
+  // Mostrar solución automáticamente después de guardar
+  const sol = document.getElementById(`sol-${key}`);
+  if (sol) {
+    setTimeout(() => { sol.classList.add('visible'); }, 400);
+  }
+}
+
+function revelarTodas() {
+  if (!confirm('¿Deseas revelar TODAS las soluciones? Hazlo solo cuando hayas guardado todas tus respuestas.')) return;
+  EJERCICIOS.forEach(ej => {
+    const key = ej.num.replace('.', '_');
+    const sol = document.getElementById(`sol-${key}`);
+    if (sol) sol.classList.add('visible');
+  });
+}
+
+function limpiarTodo() {
+  if (!confirm('¿Borrar todas las respuestas escritas? Las ya enviadas a Google Sheets no se borran.')) return;
+  EJERCICIOS.forEach(ej => {
+    const key = ej.num.replace('.', '_');
+    const ta  = document.getElementById(`resp-${key}`);
+    const ok  = document.getElementById(`ok-${key}`);
+    const sol = document.getElementById(`sol-${key}`);
+    if (ta)  { ta.value = ''; ta.classList.remove('guardada'); }
+    if (ok)  { ok.classList.remove('visible'); }
+    if (sol) { sol.classList.remove('visible'); }
+  });
+  Object.keys(respuestasGuardadas).forEach(k => delete respuestasGuardadas[k]);
+  actualizarProgreso();
+  generarTablaResumen();
+}
+
+async function enviarTodas() {
+  const nombre = document.getElementById('aprendiz-nombre').value.trim();
+  const ficha  = document.getElementById('aprendiz-ficha').value.trim();
+  const fecha  = document.getElementById('aprendiz-fecha').value;
+  const url    = document.getElementById('apps-script-url').value.trim();
+
+  if (!nombre || !ficha) {
+    alert('Completa tu nombre y número de ficha antes de enviar.');
+    return;
+  }
+  if (!url || !url.startsWith('https://script.google.com')) {
+    alert('Error: URL del servidor no encontrada. Contacta al instructor.');
+    return;
+  }
+
+  const guardados = Object.keys(respuestasGuardadas);
+  if (guardados.length === 0) {
+    alert('Guarda al menos una respuesta antes de enviar.');
+    return;
+  }
+
+  mostrarEstado('cargando', `Enviando ${guardados.length} respuestas a Google Sheets...`);
+
+  const payload = {
+    nombre, ficha, fecha,
+    timestamp: new Date().toISOString(),
+    respuestas: EJERCICIOS.map(ej => ({
+      punto:    ej.num,
+      titulo:   ej.titulo,
+      bloque:   ej.bloque,
+      respuesta: respuestasGuardadas[ej.num]?.texto || '',
+      guardado:  respuestasGuardadas[ej.num] ? 'SÍ' : 'NO',
+    })),
+  };
+
+  try {
+    const resp = await fetch(url, {
+      method: 'POST',
+      mode:   'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    mostrarEstado('exito',
+      `✓ Respuestas enviadas correctamente. Revisa la hoja de cálculo del instructor.`);
+  } catch (e) {
+    mostrarEstado('error',
+      `Error al enviar: ${e.message}. Verifica la URL del Apps Script y tu conexión a internet.`);
+  }
+}
+
+function mostrarEstado(tipo, msg) {
+  const el = document.getElementById('estado-envio');
+  el.className = `estado-envio ${tipo}`;
+  el.textContent = msg;
+  el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function actualizarProgreso() {
+  const total     = EJERCICIOS.length;
+  const conTexto  = EJERCICIOS.filter(ej => {
+    const ta = document.getElementById(`resp-${ej.num.replace('.','_')}`);
+    return ta && ta.value.trim().length > 0;
+  }).length;
+  const pct = Math.round((conTexto / total) * 100);
+  document.getElementById('progreso-fill').style.width = `${pct}%`;
+  document.getElementById('progreso-texto').textContent = `${conTexto} de ${total} puntos respondidos`;
+  document.getElementById('progreso-pct').textContent = `${pct}%`;
+}
+
+function generarTablaResumen() {
+  const tbody = document.getElementById('tabla-resumen');
+  tbody.innerHTML = '';
+  EJERCICIOS.forEach(ej => {
+    const ta = document.getElementById(`resp-${ej.num.replace('.','_')}`);
+    const chars = ta ? ta.value.trim().length : 0;
+    const guardado = respuestasGuardadas[ej.num] ? true : false;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><strong>${ej.num}</strong></td>
+      <td>${ej.titulo}</td>
+      <td><span class="${guardado ? 'badge-ok' : 'badge-pen'}">${guardado ? '✓ Guardado' : 'Pendiente'}</span></td>
+      <td>${chars} chars</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</html>
